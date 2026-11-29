@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Simulador Financiero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #eef2ee;
+        --bg-grad: #e3ece4;
+        --surface: #ffffff;
+        --surface-2: #f4f7f4;
+        --input-bg: #f7faf7;
+        --border: #cfddd2;
+        --border-strong: #9db8a5;
+        --text: #14231b;
+        --muted: #4c5f54;
+        --faint: #71857a;
+        --emerald: #047857;
+        --emerald-bright: #059669;
+        --emerald-soft: rgba(4, 120, 87, 0.10);
+        --gold: #96690a;
+        --gold-bright: #b8860b;
+        --gold-soft: rgba(184, 134, 11, 0.12);
+        --danger: #b91c1c;
+        --danger-soft: rgba(185, 28, 28, 0.08);
+        --shadow: 0 8px 24px rgba(20, 40, 28, 0.08);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060d0b;
+          --bg-grad: #0e241d;
+          --surface: #10211c;
+          --surface-2: #0c1814;
+          --input-bg: #0a1411;
+          --border: rgba(52, 211, 153, 0.18);
+          --border-strong: rgba(245, 196, 81, 0.45);
+          --text: #f1f5f9;
+          --muted: #a7b8ae;
+          --faint: #71857a;
+          --emerald: #34d399;
+          --emerald-bright: #34d399;
+          --emerald-soft: rgba(52, 211, 153, 0.12);
+          --gold: #f5c451;
+          --gold-bright: #fde68a;
+          --gold-soft: rgba(245, 196, 81, 0.12);
+          --danger: #f87171;
+          --danger-soft: rgba(248, 113, 113, 0.10);
+          --shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+          color-scheme: dark;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(1100px 480px at 85% -60px, var(--bg-grad) 0%, var(--bg) 60%);
+        color: var(--text);
+        line-height: 1.5;
+        padding: 18px 14px 56px;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; }
+      h1, h2, h3 { font-family: "Sora", "Inter", system-ui, sans-serif; }
+      .num { font-variant-numeric: tabular-nums; }
+
+      /* ---------- Encabezado ---------- */
+      .hero {
+        display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+        padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 16px;
+      }
+      .hero h1 { font-size: 1.55rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+      .hero h1 .accent { color: var(--gold); }
+      .hero p { margin: 0; color: var(--muted); font-size: 0.92rem; max-width: 560px; }
+      .fx-box {
+        background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+        padding: 10px 12px; min-width: 240px;
+      }
+      .fx-box .fx-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+      .fx-row { display: flex; gap: 8px; align-items: center; }
+      .seg { display: flex; background: var(--input-bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+      .seg button {
+        border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.82rem;
+        padding: 4px 12px; border-radius: 6px; cursor: pointer; min-height: 2rem;
+      }
+      .seg button.active { background: var(--emerald); color: #fff; }
+      .fx-rate { display: none; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+      .fx-rate.show { display: flex; }
+      .fx-rate input {
+        width: 84px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px;
+        color: var(--text); font-weight: 700; padding: 4px 8px; text-align: right;
+      }
+
+      /* ---------- Pestañas ---------- */
+      .tabs {
+        display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; margin-bottom: 18px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+        position: sticky; top: 8px; z-index: 20; box-shadow: var(--shadow);
+      }
+      @media (max-width: 640px) {
+        .tabs { position: static; }
+        .tab { flex: 1 1 30%; }
+      }
+      .tab {
+        flex: 1 0 auto; border: 1px solid transparent; background: transparent; color: var(--muted);
+        font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.86rem; padding: 8px 14px;
+        border-radius: 9px; cursor: pointer; white-space: nowrap; min-height: 2.5rem;
+      }
+      .tab:hover { color: var(--text); }
+      .tab.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+      @media (prefers-color-scheme: dark) { .tab.active { color: var(--emerald-bright); } }
+
+      .panel { display: none; }
+      .panel.active { display: block; }
+
+      /* ---------- Tarjetas y controles ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+        padding: 20px; box-shadow: var(--shadow);
+      }
+      .card-title {
+        font-family: "Sora", sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em;
+        text-transform: uppercase; color: var(--emerald); margin: 0 0 16px;
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      }
+      @media (prefers-color-scheme: dark) { .card-title { color: var(--emerald-bright); } }
+      .grid-main { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: start; }
+      @media (max-width: 940px) { .grid-main { grid-template-columns: 1fr; } }
+
+      .control { margin-bottom: 17px; }
+      .control-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 7px; }
+      .control-head label { font-size: 0.88rem; color: var(--muted); font-weight: 500; }
+      .input-box {
+        display: flex; align-items: center; gap: 2px; background: var(--input-bg);
+        border: 1px solid var(--border); border-radius: 9px; padding: 2px 9px; width: 128px; flex: none;
+      }
+      .input-box:focus-within { border-color: var(--gold-bright); }
+      .input-box .pfx { color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+      .input-box input {
+        width: 100%; background: transparent; border: none; color: var(--text); font-weight: 700;
+        font-size: 0.92rem; text-align: right; outline: none; min-height: 1.9rem;
+      }
+      input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: var(--emerald-soft); border-radius: 6px; outline: none; border: 1px solid var(--border); min-height: 0; padding: 0; }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+        background: var(--emerald); border: 2px solid var(--surface); box-shadow: 0 1px 5px rgba(0,0,0,0.35); cursor: pointer;
+      }
+      input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--emerald); border: 2px solid var(--surface); cursor: pointer; }
+      select, .text-input {
+        width: 100%; background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+        padding: 8px 12px; border-radius: 9px; font-size: 0.92rem; outline: none;
+      }
+      select:focus, .text-input:focus { border-color: var(--gold-bright); }
+      .divider { height: 1px; background: var(--border); margin: 16px 0; }
+      .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+      .toggle-row span { font-size: 0.88rem; color: var(--muted); }
+      .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; }
+      .switch input { opacity: 0; width: 0; height: 0; }
+      .track { position: absolute; inset: 0; cursor: pointer; background: var(--input-bg); border: 1px solid var(--border); border-radius: 999px; transition: 0.25s; }
+      .track:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px; background: var(--faint); border-radius: 50%; transition: 0.25s; }
+      .switch input:checked + .track { background: var(--emerald-soft); border-color: var(--emerald); }
+      .switch input:checked + .track:before { transform: translateX(20px); background: var(--emerald); }
+      .hint { font-size: 0.78rem; color: var(--faint); margin-top: 4px; }
+
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+      .btn-preset {
+        background: var(--input-bg); color: var(--muted); border: 1px solid var(--border);
+        padding: 7px 13px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer; min-height: 2.25rem;
+      }
+      .btn-preset:hover { border-color: var(--emerald); color: var(--text); }
+      .btn-preset.active { background: var(--gold-soft); border-color: var(--gold-bright); color: var(--gold); }
+      @media (prefers-color-scheme: dark) { .btn-preset.active { color: var(--gold-bright); } }
+
+      /* ---------- KPIs ---------- */
+      .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; margin-bottom: 18px; }
+      .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; box-shadow: var(--shadow); }
+      .kpi.highlight { border-color: var(--gold-bright); background: linear-gradient(160deg, var(--gold-soft), var(--surface) 70%); }
+      .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 5px; }
+      .kpi-value { font-family: "Sora", sans-serif; font-size: 1.42rem; font-weight: 800; }
+      .kpi.highlight .kpi-value { color: var(--gold); }
+      @media (prefers-color-scheme: dark) { .kpi.highlight .kpi-value { color: var(--gold); } }
+      .kpi-sub { font-size: 0.78rem; color: var(--emerald); margin-top: 3px; }
+      @media (prefers-color-scheme: dark) { .kpi-sub { color: var(--emerald-bright); } }
+
+      .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .chart-head .card-title { margin: 0; }
+      .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+      .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+      .chart-svg { width: 100%; height: auto; display: block; }
+      .chart-svg text { fill: var(--faint); font-size: 11px; font-family: "Inter", sans-serif; }
+
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+      @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+      .progress-track { width: 100%; height: 12px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+      .progress-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold-bright)); border-radius: 999px; transition: width 0.35s ease; }
+      .scenario-list { display: flex; flex-direction: column; gap: 9px; }
+      .scenario-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; }
+      .scenario-item strong { color: var(--gold); font-family: "Sora", sans-serif; white-space: nowrap; }
+      .status-line { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+      .status-line.good { color: var(--emerald); font-weight: 600; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        background: var(--emerald); color: #fff; border: 1px solid var(--emerald);
+        padding: 8px 15px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer; min-height: 2.5rem;
+      }
+      .btn:hover { filter: brightness(1.07); }
+      .btn.ghost { background: var(--input-bg); color: var(--gold); border-color: var(--gold-bright); }
+      @media (prefers-color-scheme: dark) { .btn.ghost { color: var(--gold-bright); } }
+      .btn.small { min-height: 2.25rem; padding: 6px 12px; font-size: 0.8rem; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .table-wrap { margin-top: 14px; max-height: 330px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; display: none; }
+      .table-wrap.open { display: block; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+      th, td { padding: 10px 13px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+      th { background: var(--surface-2); color: var(--gold); font-weight: 700; position: sticky; top: 0; text-align: right; }
+      th:first-child, td:first-child { text-align: left; }
+      tbody tr:hover td { background: var(--emerald-soft); }
+      @media (max-width: 640px) {
+        .table-wrap { max-height: none; overflow: visible; border: none; }
+        .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+        .table-wrap thead { display: none; }
+        .table-wrap tr { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: var(--surface-2); padding: 6px 4px; }
+        .table-wrap td { border: none; display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; white-space: normal; text-align: right; }
+        .table-wrap td:before { content: attr(data-l); color: var(--muted); font-size: 0.8rem; text-align: left; }
+        .table-wrap td:first-child { font-weight: 700; font-family: "Sora", sans-serif; }
+      }
+
+      /* ---------- Profesiones ---------- */
+      .section-intro { color: var(--muted); font-size: 0.94rem; max-width: 720px; margin: 0 0 16px; }
+      .prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 11px; margin-bottom: 18px; }
+      .prof-card {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+        cursor: pointer; color: var(--text); box-shadow: var(--shadow); min-height: 6.2rem;
+      }
+      .prof-card svg { width: 26px; height: 26px; stroke: var(--emerald); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .prof-card .p-name { font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.92rem; }
+      .prof-card .p-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+      .prof-card.active { border-color: var(--gold-bright); background: linear-gradient(160deg, var(--gold-soft), var(--surface) 75%); }
+      .prof-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; }
+      @media (max-width: 640px) { .prof-form-grid { grid-template-columns: 1fr; } }
+      .result-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; margin-top: 6px; }
+      .result-rows { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+      .result-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; }
+      .result-row span { color: var(--muted); }
+      .result-row strong { font-family: "Sora", sans-serif; }
+      .result-row.total { border-top: 1px solid var(--border); padding-top: 10px; font-size: 1.02rem; }
+      .result-row.total strong { color: var(--gold); font-size: 1.2rem; }
+      .warn { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); border-radius: 10px; padding: 10px 13px; font-size: 0.85rem; margin-top: 10px; }
+      .note { background: var(--emerald-soft); border: 1px solid var(--emerald); border-radius: 10px; padding: 10px 13px; font-size: 0.85rem; margin-top: 10px; color: var(--text); }
+      .save-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 14px; }
+      .save-row .grow { flex: 1 1 180px; }
+      .save-row label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+      .saved-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 13px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 0.87rem; margin-bottom: 8px; }
+      .saved-item button { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 600; min-height: 2rem; }
+      .saved-item button:hover { border-color: var(--emerald); color: var(--text); }
+      .empty-note { font-size: 0.85rem; color: var(--faint); }
+
+      footer { margin-top: 26px; }
+      .disclaimer {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 14px 18px;
+        font-size: 0.82rem; color: var(--muted);
+      }
+      .disclaimer strong { color: var(--text); }
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+        background: var(--emerald); color: #fff; font-weight: 700; font-size: 0.88rem;
+        padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 50;
+        box-shadow: 0 10px 26px rgba(0,0,0,0.35); max-width: 92vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill, .toast, .track, .track:before { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="hero">
+        <div>
+          <h1>Simulador <span class="accent">Financiero</span></h1>
+          <p>Proyecta tu dinero desde tu propia trinchera: inversión, tu oficio o tu profesión. Calcula cuánto ganas, cuánto puedes ahorrar y hasta dónde llega ese ahorro con el interés compuesto.</p>
+        </div>
+        <div class="fx-box">
+          <div class="fx-title">Moneda de los resultados</div>
+          <div class="fx-row">
+            <div class="seg" role="group" aria-label="Moneda">
+              <button id="curUSD" class="active" type="button">USD $</button>
+              <button id="curVES" type="button">Bs</button>
+            </div>
+            <label class="fx-rate" id="fxRateBox">Tasa Bs/$
+              <input type="number" id="fxRate" value="40" min="1" step="0.5" inputmode="decimal" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Secciones del simulador">
+        <button class="tab active" type="button" data-tab="inversion" role="tab" aria-selected="true">Inversión</button>
+        <button class="tab" type="button" data-tab="profesiones" role="tab" aria-selected="false">Profesiones</button>
+        <button class="tab" type="button" data-tab="comparador" role="tab" aria-selected="false">Comparador</button>
+        <button class="tab" type="button" data-tab="deudas" role="tab" aria-selected="false">Deudas</button>
+        <button class="tab" type="button" data-tab="metas" role="tab" aria-selected="false">Metas</button>
+      </nav>
+
+      <!-- ============ INVERSIÓN ============ -->
+      <section class="panel active" id="panel-inversion">
+        <div class="presets" id="presets">
+          <button class="btn-preset" type="button" data-rate="6">Conservador · 6%</button>
+          <button class="btn-preset active" type="button" data-rate="10">Equilibrado · 10%</button>
+          <button class="btn-preset" type="button" data-rate="15">Alto crecimiento · 15%</button>
+          <button class="btn-preset" type="button" data-rate="22">Alto riesgo · 22%</button>
+        </div>
+
+        <div class="grid-main">
+          <aside class="card">
+            <h2 class="card-title"><span>Parámetros del capital</span><span class="cur-label" style="color: var(--gold);">USD ($)</span></h2>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="inInitial">Capital inicial</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="inInitial" value="9500" min="0" step="100" inputmode="decimal" /></div>
+              </div>
+              <input type="range" id="rgInitial" min="0" max="1000000" step="500" value="9500" aria-label="Capital inicial" />
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="inMonthly">Aporte mensual</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="inMonthly" value="200" min="0" step="10" inputmode="decimal" /></div>
+              </div>
+              <input type="range" id="rgMonthly" min="0" max="10000" step="25" value="200" aria-label="Aporte mensual" />
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="inRate">Rendimiento anual estimado</label>
+                <div class="input-box"><input type="number" id="inRate" value="10" min="0" max="100" step="0.5" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+              <input type="range" id="rgRate" min="0" max="40" step="0.5" value="10" aria-label="Rendimiento anual" />
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="inYears">Horizonte</label>
+                <div class="input-box"><input type="number" id="inYears" value="10" min="1" max="50" step="1" inputmode="numeric" /><span class="pfx" style="font-size:0.75rem;">años</span></div>
+              </div>
+              <input type="range" id="rgYears" min="1" max="40" step="1" value="10" aria-label="Horizonte en años" />
+            </div>
+
+            <div class="control">
+              <div class="control-head"><label for="inFreq">Frecuencia de capitalización</label></div>
+              <select id="inFreq">
+                <option value="12" selected>Mensual (12 al año)</option>
+                <option value="4">Trimestral (4 al año)</option>
+                <option value="2">Semestral (2 al año)</option>
+                <option value="1">Anual (1 al año)</option>
+              </select>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="inTax">Impuestos sobre la ganancia</label>
+                <div class="input-box"><input type="number" id="inTax" value="0" min="0" max="60" step="1" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+              <p class="hint">Lo que se llevaría el fisco de la ganancia. La ganancia neta ya lo descuenta.</p>
+            </div>
+
+            <div class="control">
+              <div class="control-head">
+                <label for="inFee">Comisión anual de la plataforma</label>
+                <div class="input-box"><input type="number" id="inFee" value="0" min="0" max="10" step="0.1" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+              <p class="hint">Costo anual del banco, la app o el bróker sobre tu saldo.</p>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="toggle-row">
+              <span>Descontar inflación anual</span>
+              <label class="switch"><input type="checkbox" id="inInfToggle" checked /><span class="track"></span></label>
+            </div>
+            <div class="control" id="infBox" style="margin-bottom: 2px;">
+              <div class="control-head">
+                <label for="inInf">Inflación anual estimada</label>
+                <div class="input-box"><input type="number" id="inInf" value="3.5" min="0" max="100" step="0.5" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+              <input type="range" id="rgInf" min="0" max="30" step="0.5" value="3.5" aria-label="Inflación anual" />
+            </div>
+          </aside>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi highlight">
+                <div class="kpi-label">Capital final neto</div>
+                <div class="kpi-value num" id="kpiTotal">$0</div>
+                <div class="kpi-sub num" id="kpiMult">Multiplicador: 0.00×</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Total aportado (tu bolsillo)</div>
+                <div class="kpi-value num" id="kpiContrib">$0</div>
+                <div class="kpi-sub num" id="kpiContribPct">0% del total</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Ganancia neta (tras impuestos)</div>
+                <div class="kpi-value num" id="kpiGain" style="color: var(--emerald);">$0</div>
+                <div class="kpi-sub num" id="kpiGainPct">0% del total</div>
+              </div>
+              <div class="kpi" id="kpiRealCard">
+                <div class="kpi-label">Valor real (poder de compra hoy)</div>
+                <div class="kpi-value num" id="kpiReal">$0</div>
+                <div class="kpi-sub" id="kpiRealSub">Ajustado por inflación</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="chart-head">
+                <h2 class="card-title">Evolución del patrimonio</h2>
+                <div class="seg" role="group" aria-label="Tipo de gráfico">
+                  <button id="chartLine" class="active" type="button">Curvas</button>
+                  <button id="chartBar" type="button">Barras</button>
+                </div>
+              </div>
+              <div id="chartHost"></div>
+              <div class="legend">
+                <span><i style="background: var(--gold-bright);"></i>Capital total</span>
+                <span><i style="background: var(--emerald);"></i>Valor real (con inflación)</span>
+                <span><i style="background: var(--faint);"></i>Capital aportado</span>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="card">
+                <h2 class="card-title">Meta financiera</h2>
+                <div class="control-head" style="margin-bottom: 4px;">
+                  <label for="inGoal" style="font-size:0.88rem; color: var(--muted);">Quiero llegar a</label>
+                  <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="inGoal" value="50000" min="0" step="1000" inputmode="decimal" /></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.86rem;">
+                  <span style="color: var(--muted);">Progreso al final del plazo:</span>
+                  <strong class="num" id="goalPct" style="color: var(--gold);">0%</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="goalBar" style="width: 0%;"></div></div>
+                <p class="status-line num" id="goalText"></p>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title">Tu mismo plan a otros ritmos</h2>
+                <div class="scenario-list">
+                  <div class="scenario-item"><span>Conservador · 6% anual</span><strong class="num" id="scen6">$0</strong></div>
+                  <div class="scenario-item"><span>Equilibrado · 10% anual</span><strong class="num" id="scen10">$0</strong></div>
+                  <div class="scenario-item"><span>Alto crecimiento · 15% anual</span><strong class="num" id="scen15">$0</strong></div>
+                </div>
+                <p class="hint" style="margin-top: 10px;">Mismo capital, mismo aporte y mismo plazo: solo cambia el rendimiento. Así se ve lo que el ritmo le hace a tu dinero.</p>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+              <div class="chart-head">
+                <h2 class="card-title">Desglose año por año</h2>
+                <div class="btn-row">
+                  <button class="btn ghost small" type="button" id="btnTable">Ver tabla anual</button>
+                  <button class="btn small" type="button" id="btnCSV">Exportar CSV</button>
+                  <button class="btn ghost small" type="button" id="btnCopy">Copiar resumen</button>
+                </div>
+              </div>
+              <div class="table-wrap" id="tableWrap">
+                <table>
+                  <thead><tr><th>Año</th><th>Aportado</th><th>Ganancia acum.</th><th>Capital nominal</th><th>Capital real</th></tr></thead>
+                  <tbody id="scheduleBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+              <h2 class="card-title">Escenarios guardados (esta sesión)</h2>
+              <div id="savedList"><p class="empty-note">Todavía no guardas ninguno. Ajusta los números y guarda el escenario para compararlo con otro.</p></div>
+              <div class="btn-row" style="margin-top: 10px;">
+                <button class="btn small" type="button" id="btnSaveScenario">Guardar escenario actual</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PROFESIONES ============ -->
+      <section class="panel" id="panel-profesiones">
+        <p class="section-intro">Elige tu trinchera. Cada oficio calcula tu <strong>ingreso neto mensual</strong> con sus propios números — todos editables — y de ahí sacas cuánto puedes ahorrar al mes. Ese ahorro se lleva directo al simulador de inversión.</p>
+        <div class="prof-grid" id="profGrid"></div>
+
+        <div class="card" id="profCard" hidden>
+          <h2 class="card-title"><span id="profTitle">Profesión</span><span style="color: var(--gold);">al mes</span></h2>
+          <div class="prof-form-grid" id="profForm"></div>
+          <div class="result-box">
+            <div class="result-rows" id="profResults"></div>
+            <div id="profAlert"></div>
+            <div class="save-row">
+              <div class="grow">
+                <label for="savePct">Del neto, quiero ahorrar</label>
+                <select id="savePct">
+                  <option value="10">10%</option>
+                  <option value="20" selected>20%</option>
+                  <option value="30">30%</option>
+                  <option value="50">50%</option>
+                </select>
+              </div>
+              <div class="grow">
+                <label>Ahorro mensual resultante</label>
+                <div class="num" id="saveAmount" style="font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--gold); padding-top: 4px;">$0</div>
+              </div>
+              <button class="btn" type="button" id="btnToSim">Llevar al simulador de inversión</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMPARADOR ============ -->
+      <section class="panel" id="panel-comparador">
+        <p class="section-intro">La misma plata, puesta en distintos lugares. Compara cuánto tendrías al final — y cuánto valdría de verdad, descontando la inflación — en el banco, en una plataforma o guardada en efectivo.</p>
+        <div class="grid-main">
+          <aside class="card">
+            <h2 class="card-title">La plata a comparar</h2>
+            <div class="control">
+              <div class="control-head">
+                <label for="cmpInitial">Capital inicial</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="cmpInitial" value="5000" min="0" step="100" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="cmpMonthly">Aporte mensual</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="cmpMonthly" value="150" min="0" step="10" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="cmpYears">Años</label>
+                <div class="input-box"><input type="number" id="cmpYears" value="10" min="1" max="50" step="1" inputmode="numeric" /><span class="pfx" style="font-size:0.75rem;">años</span></div>
+              </div>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="cmpBank">Tasa del banco / plazo fijo</label>
+                <div class="input-box"><input type="number" id="cmpBank" value="4" min="0" max="40" step="0.5" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+            </div>
+            <div class="control" style="margin-bottom: 2px;">
+              <div class="control-head">
+                <label for="cmpInf">Inflación anual</label>
+                <div class="input-box"><input type="number" id="cmpInf" value="3.5" min="0" max="100" step="0.5" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+            </div>
+          </aside>
+          <div class="card">
+            <h2 class="card-title">Resultado lado a lado</h2>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead><tr><th>Opción</th><th>Rendimiento</th><th>Capital final</th><th>Valor real</th><th>Ganancia</th></tr></thead>
+                <tbody id="cmpBody"></tbody>
+              </table>
+            </div>
+            <p class="hint" style="margin-top: 12px;">«Guardado en efectivo» rinde 0%: con inflación, cada año vale menos. El valor real muestra el poder de compra en dinero de hoy.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DEUDAS ============ -->
+      <section class="panel" id="panel-deudas">
+        <p class="section-intro">Antes de invertir, salir de deudas caras suele ser la mejor «inversión». Calcula en cuánto tiempo sales de una deuda y cuánto te cuestan los intereses.</p>
+        <div class="grid-main">
+          <aside class="card">
+            <h2 class="card-title">Tu deuda</h2>
+            <div class="control">
+              <div class="control-head">
+                <label for="debtAmount">Monto que debes</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="debtAmount" value="3000" min="0" step="50" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="debtRate">Tasa de interés anual</label>
+                <div class="input-box"><input type="number" id="debtRate" value="24" min="0" max="200" step="1" inputmode="decimal" /><span class="pfx">%</span></div>
+              </div>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="debtPay">Pago mensual que puedes hacer</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="debtPay" value="150" min="0" step="10" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="control" style="margin-bottom: 2px;">
+              <div class="control-head">
+                <label for="debtExtra">Abono extra mensual (opcional)</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="debtExtra" value="0" min="0" step="10" inputmode="decimal" /></div>
+              </div>
+              <p class="hint">Un abono extra, aunque sea pequeño, acorta el plazo y ahorra muchos intereses.</p>
+            </div>
+          </aside>
+          <div>
+            <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+              <div class="kpi highlight">
+                <div class="kpi-label">Sales de la deuda en</div>
+                <div class="kpi-value num" id="debtTime">—</div>
+                <div class="kpi-sub num" id="debtMonths"></div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Intereses que pagarás</div>
+                <div class="kpi-value num" id="debtInterest">$0</div>
+                <div class="kpi-sub">Además del monto original</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Total que saldrá de tu bolsillo</div>
+                <div class="kpi-value num" id="debtTotal">$0</div>
+                <div class="kpi-sub num" id="debtSave"></div>
+              </div>
+            </div>
+            <div id="debtAlert"></div>
+            <div class="card">
+              <h2 class="card-title">Cómo leerlo</h2>
+              <p style="margin: 0; color: var(--muted); font-size: 0.92rem;">Si la tasa de tu deuda es mayor que el rendimiento que esperas invirtiendo, cada dólar rinde más pagando la deuda que invirtiéndolo. Primero la deuda cara, después la inversión: esa es la secuencia que protege tu bolsillo.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ METAS ============ -->
+      <section class="panel" id="panel-metas">
+        <p class="section-intro">Dos números que ordenan todo lo demás: tu colchón de emergencia y tu número de libertad financiera.</p>
+        <div class="two-col" style="margin-top: 0;">
+          <div class="card">
+            <h2 class="card-title">Fondo de emergencia</h2>
+            <div class="control">
+              <div class="control-head">
+                <label for="emExpense">Tu gasto mensual total</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="emExpense" value="600" min="0" step="25" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="control">
+              <div class="control-head"><label for="emMonths">Meses de colchón</label></div>
+              <select id="emMonths">
+                <option value="3">3 meses (mínimo)</option>
+                <option value="6" selected>6 meses (recomendado)</option>
+                <option value="12">12 meses (muy seguro)</option>
+              </select>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="emSave">Cuánto puedes guardar al mes</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="emSave" value="100" min="0" step="10" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <div class="result-box">
+              <div class="result-rows">
+                <div class="result-row total"><span>Tu fondo debe ser</span><strong class="num" id="emTarget">$0</strong></div>
+                <div class="result-row"><span>Lo completas en</span><strong class="num" id="emTime">—</strong></div>
+              </div>
+              <p class="hint" style="margin: 0;">Guárdalo en un lugar seguro y de acceso rápido, separado del dinero de inversión. Es tu red antes de cualquier riesgo.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Número de libertad financiera</h2>
+            <div class="control">
+              <div class="control-head">
+                <label for="ffExpense">Gasto mensual que quieres cubrir</label>
+                <div class="input-box"><span class="pfx cur-pfx">$</span><input type="number" id="ffExpense" value="1000" min="0" step="25" inputmode="decimal" /></div>
+              </div>
+            </div>
+            <p style="color: var(--muted); font-size: 0.9rem;">La regla práctica: necesitas <strong style="color: var(--text);">25 veces tu gasto anual</strong> invertido para que el rendimiento pueda cubrir tu vida sin depender de un sueldo.</p>
+            <div class="result-box">
+              <div class="result-rows">
+                <div class="result-row total"><span>Tu número es</span><strong class="num" id="ffNumber">$0</strong></div>
+                <div class="result-row"><span>Con el plan de la pestaña Inversión</span><strong class="num" id="ffWhen">—</strong></div>
+              </div>
+              <p class="hint" style="margin: 0;">Es una referencia de largo plazo, no una promesa: sirve para saber hacia dónde apunta tu plan y si el ritmo actual alcanza.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="disclaimer">
+          <strong>Aviso importante:</strong> esta es una herramienta educativa de planificación. Todos los rendimientos mostrados son estimaciones con fines de cálculo: <strong>ningún rendimiento está garantizado</strong> y los negocios, el trading y las inversiones reales suben y bajan. En trading, la mayoría de las personas que operan por su cuenta pierde dinero. Verifica siempre las tasas y condiciones reales de tu banco o plataforma antes de decidir.
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* ================= Moneda ================= */
+      var FX = { mode: "USD", rate: 40 };
+      function factor() { return FX.mode === "VES" ? FX.rate : 1; }
+      function toUSD(displayVal) { var f = factor(); return f ? displayVal / f : displayVal; }
+      function toDisp(usdVal) { return usdVal * factor(); }
+      function fmt(usdVal) {
+        var v = toDisp(usdVal);
+        var rounded = Math.round(v);
+        if (FX.mode === "VES") return "Bs " + rounded.toLocaleString("es-VE");
+        return "$" + rounded.toLocaleString("en-US");
+      }
+      function fmtAxis(usdVal) {
+        var v = toDisp(usdVal);
+        if (Math.abs(v) >= 1000000) return (FX.mode === "VES" ? "Bs " : "$") + (v / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+        if (Math.abs(v) >= 1000) return (FX.mode === "VES" ? "Bs " : "$") + Math.round(v / 1000) + "k";
+        return (FX.mode === "VES" ? "Bs " : "$") + Math.round(v);
+      }
+      function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+      function money(id) { return toUSD(num(id)); }
+
+      var MONEY_INPUTS = ["inInitial", "inMonthly", "inGoal", "cmpInitial", "cmpMonthly",
+        "debtAmount", "debtPay", "debtExtra", "emExpense", "emSave", "ffExpense"];
+
+      function setCurrency(mode) {
+        if (mode === FX.mode) return;
+        // Primero capturar todo en USD con el modo actual, luego cambiar y reescribir
+        var usdVals = {};
+        MONEY_INPUTS.forEach(function (id) {
+          var el = $(id); if (el) usdVals[id] = toUSD(parseFloat(el.value) || 0);
+        });
+        FX.mode = mode;
+        MONEY_INPUTS.forEach(function (id) {
+          var el = $(id); if (el) el.value = Math.round(toDisp(usdVals[id]) * 100) / 100;
+        });
+        document.querySelectorAll(".cur-pfx").forEach(function (s) { s.textContent = mode === "VES" ? "Bs" : "$"; });
+        document.querySelectorAll(".cur-label").forEach(function (s) { s.textContent = mode === "VES" ? "Bolívares (Bs)" : "USD ($)"; });
+        $("curUSD").classList.toggle("active", mode === "USD");
+        $("curVES").classList.toggle("active", mode === "VES");
+        $("fxRateBox").classList.toggle("show", mode === "VES");
+        recalcAll();
+      }
+      $("curUSD").addEventListener("click", function () { setCurrency("USD"); });
+      $("curVES").addEventListener("click", function () { setCurrency("VES"); });
+      $("fxRate").addEventListener("input", function () {
+        var r = parseFloat(this.value);
+        if (r > 0) {
+          // Mantener los valores en USD: re-renderizar campos desde su valor USD actual
+          var usdVals = {};
+          MONEY_INPUTS.forEach(function (id) { var el = $(id); if (el) usdVals[id] = toUSD(parseFloat(el.value) || 0); });
+          FX.rate = r;
+          MONEY_INPUTS.forEach(function (id) { var el = $(id); if (el) el.value = Math.round(toDisp(usdVals[id]) * 100) / 100; });
+          recalcAll();
+        }
+      });
+
+      /* ================= Pestañas ================= */
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
+      });
+      function showTab(name) {
+        document.querySelectorAll(".tab").forEach(function (t) {
+          var on = t.getAttribute("data-tab") === name;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+        $("panel-" + name).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ================= Núcleo de simulación ================= */
+      function simulate(P, PMT, annualRate, years, freq, infRate, feePct) {
+        var r = annualRate / 100, inf = infRate / 100, fee = feePct / 100;
+        var rows = [{ year: 0, contrib: P, balance: P, real: P }];
+        var balance = P, contrib = P;
+        var ratePer = r / freq, contribPer = PMT * (12 / freq);
+        for (var y = 1; y <= years; y++) {
+          for (var p = 0; p < freq; p++) {
+            balance = (balance + contribPer) * (1 + ratePer);
+            contrib += contribPer;
+          }
+          balance = balance * (1 - fee);
+          rows.push({ year: y, contrib: contrib, balance: balance, real: balance / Math.pow(1 + inf, y) });
+        }
+        return rows;
+      }
+      function netOf(rows, taxPct) {
+        var last = rows[rows.length - 1];
+        var gain = Math.max(0, last.balance - last.contrib);
+        var netGain = gain * (1 - taxPct / 100);
+        return { total: last.contrib + netGain, gain: netGain, grossGain: gain, last: last };
+      }
+
+      /* ================= Inversión ================= */
+      var chartMode = "line";
+      var lastRows = [], lastNet = null;
+
+      function bindPair(inputId, rangeId, cb) {
+        var i = $(inputId), r = $(rangeId);
+        i.addEventListener("input", function () {
+          var v = parseFloat(i.value);
+          if (!isNaN(v)) r.value = Math.max(parseFloat(r.min), Math.min(parseFloat(r.max), v));
+          cb();
+        });
+        r.addEventListener("input", function () { i.value = r.value; cb(); });
+      }
+      bindPair("inInitial", "rgInitial", calcInvest);
+      bindPair("inMonthly", "rgMonthly", calcInvest);
+      bindPair("inRate", "rgRate", calcInvest);
+      bindPair("inYears", "rgYears", calcInvest);
+      bindPair("inInf", "rgInf", calcInvest);
+      ["inFreq", "inTax", "inFee", "inGoal"].forEach(function (id) { $(id).addEventListener("input", calcInvest); $(id).addEventListener("change", calcInvest); });
+      $("inInfToggle").addEventListener("change", function () {
+        $("infBox").style.opacity = this.checked ? "1" : "0.4";
+        $("kpiRealCard").style.opacity = this.checked ? "1" : "0.45";
+        calcInvest();
+      });
+
+      document.querySelectorAll("#presets .btn-preset").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("#presets .btn-preset").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active");
+          $("inRate").value = b.getAttribute("data-rate");
+          $("rgRate").value = Math.min(40, parseFloat(b.getAttribute("data-rate")));
+          calcInvest();
+        });
+      });
+      $("inRate").addEventListener("input", function () {
+        document.querySelectorAll("#presets .btn-preset").forEach(function (x) {
+          x.classList.toggle("active", parseFloat(x.getAttribute("data-rate")) === parseFloat($("inRate").value));
+        });
+      });
+
+      $("chartLine").addEventListener("click", function () { chartMode = "line"; this.classList.add("active"); $("chartBar").classList.remove("active"); drawChart(); });
+      $("chartBar").addEventListener("click", function () { chartMode = "bar"; this.classList.add("active"); $("chartLine").classList.remove("active"); drawChart(); });
+
+      function investParams() {
+        return {
+          P: Math.max(0, money("inInitial")),
+          PMT: Math.max(0, money("inMonthly")),
+          rate: Math.max(0, num("inRate")),
+          years: Math.max(1, Math.min(50, parseInt(num("inYears")) || 1)),
+          freq: parseInt($("inFreq").value) || 12,
+          tax: Math.max(0, Math.min(60, num("inTax"))),
+          fee: Math.max(0, Math.min(10, num("inFee"))),
+          inf: $("inInfToggle").checked ? Math.max(0, num("inInf")) : 0,
+          goal: Math.max(1, money("inGoal"))
+        };
+      }
+
+      function calcInvest() {
+        var pr = investParams();
+        var rows = simulate(pr.P, pr.PMT, pr.rate, pr.years, pr.freq, pr.inf, pr.fee);
+        lastRows = rows;
+        var net = netOf(rows, pr.tax);
+        lastNet = net;
+        var last = rows[rows.length - 1];
+
+        $("kpiTotal").textContent = fmt(net.total);
+        $("kpiMult").textContent = "Multiplicador: " + (last.contrib > 0 ? (net.total / last.contrib).toFixed(2) : "0.00") + "× sobre lo aportado";
+        $("kpiContrib").textContent = fmt(last.contrib);
+        $("kpiContribPct").textContent = (net.total > 0 ? (last.contrib / net.total * 100).toFixed(1) : "0") + "% del capital final";
+        $("kpiGain").textContent = fmt(net.gain);
+        $("kpiGainPct").textContent = (net.total > 0 ? (net.gain / net.total * 100).toFixed(1) : "0") + "% del capital final" + (pr.tax > 0 ? " · bruta: " + fmt(net.grossGain) : "");
+        $("kpiReal").textContent = fmt(last.real * (net.total / Math.max(1, last.balance)));
+        $("kpiRealSub").textContent = $("inInfToggle").checked ? "Descontando " + pr.inf + "% de inflación anual" : "Ajuste por inflación desactivado";
+
+        // Meta
+        var pct = Math.min(100, net.total / pr.goal * 100);
+        $("goalPct").textContent = pct.toFixed(1) + "%";
+        $("goalBar").style.width = pct + "%";
+        var hit = null;
+        for (var i = 0; i < rows.length; i++) {
+          var g = Math.max(0, rows[i].balance - rows[i].contrib) * (1 - pr.tax / 100) + rows[i].contrib;
+          if (g >= pr.goal) { hit = rows[i].year; break; }
+        }
+        var gt = $("goalText");
+        if (hit !== null) {
+          gt.textContent = hit === 0 ? "Ya superas tu meta desde el capital inicial." : "Alcanzas tu meta de " + fmt(pr.goal) + " en el año " + hit + ".";
+          gt.classList.add("good");
+        } else {
+          gt.textContent = "Te faltan " + fmt(pr.goal - net.total) + " para llegar a " + fmt(pr.goal) + " en " + pr.years + " años. Sube el aporte, el plazo o el rendimiento para cerrar la brecha.";
+          gt.classList.remove("good");
+        }
+
+        // Escenarios al mismo plazo
+        [6, 10, 15].forEach(function (rt) {
+          var rr = simulate(pr.P, pr.PMT, rt, pr.years, pr.freq, pr.inf, pr.fee);
+          $("scen" + rt).textContent = fmt(netOf(rr, pr.tax).total);
+        });
+
+        // Tabla
+        $("scheduleBody").innerHTML = rows.map(function (r) {
+          var gain = Math.max(0, r.balance - r.contrib);
+          return "<tr><td data-l=''>Año " + r.year + "</td>" +
+            "<td data-l='Aportado'>" + fmt(r.contrib) + "</td>" +
+            "<td data-l='Ganancia acum.' style='color: var(--emerald);'>+" + fmt(gain) + "</td>" +
+            "<td data-l='Capital nominal' style='font-weight:700; color: var(--gold);'>" + fmt(r.balance) + "</td>" +
+            "<td data-l='Capital real'>" + fmt(r.real) + "</td></tr>";
+        }).join("");
+
+        drawChart();
+        calcMetas();
+      }
+
+      function drawChart() {
+        var host = $("chartHost");
+        if (!lastRows.length) { host.innerHTML = ""; return; }
+        var rows = lastRows;
+        var W = 720, H = 300, pL = 66, pR = 14, pT = 14, pB = 30;
+        var plotW = W - pL - pR, plotH = H - pT - pB;
+        var maxY = 0;
+        rows.forEach(function (r) { maxY = Math.max(maxY, r.balance); });
+        if (maxY <= 0) maxY = 1;
+        maxY = maxY * 1.06;
+        var n = rows.length - 1;
+        function X(year) { return pL + (n === 0 ? 0 : year / n * plotW); }
+        function Y(v) { return pT + plotH - (v / maxY) * plotH; }
+        var s = "";
+        // Rejilla horizontal
+        for (var g = 0; g <= 4; g++) {
+          var val = maxY * g / 4, yy = Y(val);
+          s += "<line x1='" + pL + "' y1='" + yy + "' x2='" + (W - pR) + "' y2='" + yy + "' stroke='var(--border)' stroke-width='1'/>";
+          s += "<text x='" + (pL - 8) + "' y='" + (yy + 4) + "' text-anchor='end'>" + fmtAxis(val) + "</text>";
+        }
+        // Etiquetas de años
+        var step = n <= 10 ? 1 : (n <= 20 ? 2 : 5);
+        for (var yr = 0; yr <= n; yr += step) {
+          s += "<text x='" + X(yr) + "' y='" + (H - 8) + "' text-anchor='middle'>" + yr + "</text>";
+        }
+        s += "<text x='" + (pL + plotW / 2) + "' y='" + (H - 8) + "' text-anchor='middle' opacity='0'></text>";
+
+        if (chartMode === "bar") {
+          var bw = Math.max(3, plotW / Math.max(1, n) * 0.62);
+          rows.slice(1).forEach(function (r) {
+            var cx = X(r.year);
+            var contribH = (r.contrib / maxY) * plotH;
+            var gainH = (Math.max(0, r.balance - r.contrib) / maxY) * plotH;
+            var base = pT + plotH;
+            s += "<rect x='" + (cx - bw / 2) + "' y='" + (base - contribH) + "' width='" + bw + "' height='" + contribH + "' fill='var(--faint)' opacity='0.75'/>";
+            s += "<rect x='" + (cx - bw / 2) + "' y='" + (base - contribH - gainH) + "' width='" + bw + "' height='" + gainH + "' fill='var(--gold-bright)'/>";
+          });
+        } else {
+          function pts(key) { return rows.map(function (r) { return X(r.year).toFixed(1) + "," + Y(r[key]).toFixed(1); }).join(" "); }
+          var areaPts = pts("balance") + " " + X(n).toFixed(1) + "," + (pT + plotH) + " " + pL + "," + (pT + plotH);
+          s += "<polygon points='" + areaPts + "' fill='var(--gold-bright)' opacity='0.13'/>";
+          s += "<polyline points='" + pts("contrib") + "' fill='none' stroke='var(--faint)' stroke-width='2'/>";
+          s += "<polyline points='" + pts("real") + "' fill='none' stroke='var(--emerald)' stroke-width='2' stroke-dasharray='6 4'/>";
+          s += "<polyline points='" + pts("balance") + "' fill='none' stroke='var(--gold-bright)' stroke-width='3' stroke-linejoin='round'/>";
+          var lr = rows[rows.length - 1];
+          s += "<circle cx='" + X(lr.year) + "' cy='" + Y(lr.balance) + "' r='4.5' fill='var(--gold-bright)' stroke='var(--surface)' stroke-width='2'/>";
+        }
+        host.innerHTML = "<svg class='chart-svg' viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Gráfico de evolución del patrimonio'>" + s + "</svg>";
+      }
+
+      $("btnTable").addEventListener("click", function () {
+        var w = $("tableWrap");
+        w.classList.toggle("open");
+        this.textContent = w.classList.contains("open") ? "Ocultar tabla" : "Ver tabla anual";
+      });
+      $("btnCSV").addEventListener("click", function () {
+        var lines = ["Ano,Aporte_Acumulado,Ganancia_Acumulada,Capital_Nominal,Capital_Real"];
+        lastRows.forEach(function (r) {
+          lines.push([r.year, r.contrib.toFixed(2), Math.max(0, r.balance - r.contrib).toFixed(2), r.balance.toFixed(2), r.real.toFixed(2)].join(","));
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "proyeccion_capital.csv"; a.click();
+        URL.revokeObjectURL(url);
+      });
+      $("btnCopy").addEventListener("click", function () {
+        if (!lastNet) return;
+        var pr = investParams();
+        var last = lastRows[lastRows.length - 1];
+        var text = "Mi proyección financiera (" + pr.years + " años):\n" +
+          "• Capital inicial: " + fmt(pr.P) + "\n" +
+          "• Aporte mensual: " + fmt(pr.PMT) + "\n" +
+          "• Rendimiento estimado: " + pr.rate + "% anual\n" +
+          "• Total aportado: " + fmt(last.contrib) + "\n" +
+          "• Ganancia neta: " + fmt(lastNet.gain) + "\n" +
+          "• Capital final neto: " + fmt(lastNet.total) + "\n" +
+          "• Valor real (con inflación): " + $("kpiReal").textContent + "\n" +
+          "Proyección educativa: los rendimientos no están garantizados.";
+        copyText(text);
+      });
+
+      /* Escenarios guardados (solo en memoria, esta sesión) */
+      var savedScenarios = [];
+      $("btnSaveScenario").addEventListener("click", function () {
+        var pr = investParams();
+        savedScenarios.push({ pr: pr, total: lastNet ? lastNet.total : 0 });
+        renderSaved();
+        toast("Escenario " + savedScenarios.length + " guardado para comparar");
+      });
+      function renderSaved() {
+        var host = $("savedList");
+        if (!savedScenarios.length) {
+          host.innerHTML = "<p class='empty-note'>Todavía no guardas ninguno. Ajusta los números y guarda el escenario para compararlo con otro.</p>";
+          return;
+        }
+        host.innerHTML = savedScenarios.map(function (sc, i) {
+          return "<div class='saved-item'><span><strong>Escenario " + (i + 1) + "</strong> · " + fmt(sc.pr.P) + " inicial + " + fmt(sc.pr.PMT) + "/mes al " + sc.pr.rate + "% × " + sc.pr.years + " años → <strong style='color: var(--gold);'>" + fmt(sc.total) + "</strong></span>" +
+            "<span style='display:flex; gap:6px;'><button type='button' data-load='" + i + "'>Cargar</button><button type='button' data-del='" + i + "'>Quitar</button></span></div>";
+        }).join("");
+        host.querySelectorAll("[data-load]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var pr = savedScenarios[parseInt(b.getAttribute("data-load"))].pr;
+            setMoneyInput("inInitial", pr.P); setMoneyInput("inMonthly", pr.PMT);
+            $("inRate").value = pr.rate; $("rgRate").value = Math.min(40, pr.rate);
+            $("inYears").value = pr.years; $("rgYears").value = Math.min(40, pr.years);
+            $("inFreq").value = String(pr.freq);
+            $("inTax").value = pr.tax; $("inFee").value = pr.fee;
+            $("inInf").value = pr.inf; $("rgInf").value = Math.min(30, pr.inf);
+            calcInvest();
+            toast("Escenario cargado");
+          });
+        });
+        host.querySelectorAll("[data-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            savedScenarios.splice(parseInt(b.getAttribute("data-del")), 1);
+            renderSaved();
+          });
+        });
+      }
+      function setMoneyInput(id, usdVal) { $(id).value = Math.round(toDisp(usdVal) * 100) / 100; syncRange(id); }
+      function syncRange(id) {
+        var map = { inInitial: "rgInitial", inMonthly: "rgMonthly" };
+        if (map[id]) { var r = $(map[id]); var v = parseFloat($(id).value); if (!isNaN(v)) r.value = Math.max(parseFloat(r.min), Math.min(parseFloat(r.max), v)); }
+      }
+
+      /* ================= Profesiones ================= */
+      var ICONS = {
+        obrero: "<svg viewBox='0 0 24 24'><path d='M4 16a8 8 0 0 1 6-7.7V5h4v3.3A8 8 0 0 1 20 16'/><path d='M2 16h20v3H2z'/></svg>",
+        chofer: "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='2.6'/><path d='M12 14.6V21M9.7 10.6 3.6 9M14.3 10.6l6.1-1.6'/></svg>",
+        tecnico: "<svg viewBox='0 0 24 24'><path d='M14.7 6.3a4.5 4.5 0 0 1 6 6L12 21a2.1 2.1 0 0 1-3-3l8.7-8.7'/><path d='M14.7 6.3 17 8.6M9 15l-5.5 5.5a2.1 2.1 0 0 1-3-3L6 12'/></svg>",
+        docente: "<svg viewBox='0 0 24 24'><path d='M12 6c-1.8-1.5-4-2-8-2v14c4 0 6.2.5 8 2 1.8-1.5 4-2 8-2V4c-4 0-6.2.5-8 2z'/><path d='M12 6v14'/></svg>",
+        administrativo: "<svg viewBox='0 0 24 24'><rect x='3' y='8' width='18' height='12' rx='2'/><path d='M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18'/></svg>",
+        profesional: "<svg viewBox='0 0 24 24'><circle cx='12' cy='9' r='5.5'/><path d='M8.8 13.5 7 21l5-2.6L17 21l-1.8-7.5'/></svg>",
+        negocio: "<svg viewBox='0 0 24 24'><path d='M4 7 5.5 3h13L20 7M4 7h16M4 7v13h16V7'/><path d='M9.5 20v-6h5v6'/></svg>",
+        trading: "<svg viewBox='0 0 24 24'><path d='M7 4v3M7 17v3M17 4v6M17 19v1'/><rect x='4.5' y='7' width='5' height='10' rx='1'/><rect x='14.5' y='10' width='5' height='9' rx='1'/></svg>"
+      };
+
+      function F(key, label, def, opts) {
+        opts = opts || {};
+        return { key: key, label: label, def: def, money: !!opts.money, suffix: opts.suffix || (opts.money ? "" : ""), step: opts.step || 1, min: 0 };
+      }
+      var PROFESSIONS = [
+        {
+          id: "obrero", name: "Obrero", desc: "Jornal, días trabajados y horas extra",
+          fields: [F("jornal", "Jornal por día", 25, { money: true, step: 1 }), F("dias", "Días trabajados al mes", 24), F("hextra", "Horas extra al mes", 10), F("pagoextra", "Pago por hora extra", 4, { money: true, step: 0.5 }), F("gastos", "Gastos del mes (transporte, comida)", 120, { money: true, step: 5 })],
+          calc: function (v) { var bruto = v.jornal * v.dias + v.hextra * v.pagoextra; return { bruto: bruto, costos: v.gastos, neto: bruto - v.gastos }; }
+        },
+        {
+          id: "chofer", name: "Chofer", desc: "Viajes, combustible y comisión de la app",
+          fields: [F("viajes", "Viajes por día", 12), F("tarifa", "Tarifa promedio por viaje", 3.5, { money: true, step: 0.5 }), F("dias", "Días trabajados al mes", 26), F("gasolina", "Gasolina / combustible al mes", 180, { money: true, step: 5 }), F("mantenimiento", "Mantenimiento y repuestos al mes", 80, { money: true, step: 5 }), F("comision", "Comisión de la aplicación (%)", 15, { step: 1 })],
+          calc: function (v) { var bruto = v.viajes * v.tarifa * v.dias; var com = bruto * v.comision / 100; var costos = v.gasolina + v.mantenimiento + com; return { bruto: bruto, costos: costos, neto: bruto - costos, extra: [["Comisión de la aplicación", com]] }; }
+        },
+        {
+          id: "tecnico", name: "Técnico especialista", desc: "Servicios por semana, materiales y traslados",
+          fields: [F("trabajos", "Trabajos por semana", 6), F("precio", "Precio promedio por trabajo", 45, { money: true, step: 5 }), F("materiales", "Materiales al mes", 150, { money: true, step: 5 }), F("traslados", "Traslados al mes", 60, { money: true, step: 5 })],
+          calc: function (v) { var bruto = v.trabajos * v.precio * 4.33; var costos = v.materiales + v.traslados; return { bruto: bruto, costos: costos, neto: bruto - costos }; }
+        },
+        {
+          id: "docente", name: "Docente", desc: "Sueldo, clases particulares y cursos",
+          fields: [F("sueldo", "Sueldo mensual", 350, { money: true, step: 10 }), F("horas", "Horas de clases particulares al mes", 20), F("preciohora", "Precio por hora particular", 8, { money: true, step: 1 }), F("cursos", "Cursos o paquetes vendidos al mes", 2), F("preciocurso", "Precio por curso", 30, { money: true, step: 5 }), F("gastos", "Gastos del mes", 150, { money: true, step: 5 })],
+          calc: function (v) { var bruto = v.sueldo + v.horas * v.preciohora + v.cursos * v.preciocurso; return { bruto: bruto, costos: v.gastos, neto: bruto - v.gastos }; }
+        },
+        {
+          id: "administrativo", name: "Administrativo", desc: "Sueldo fijo más ingreso extra",
+          fields: [F("sueldo", "Sueldo mensual", 500, { money: true, step: 10 }), F("extra", "Ingreso extra al mes (bonos, comisiones)", 80, { money: true, step: 5 }), F("gastos", "Gastos fijos del mes", 320, { money: true, step: 5 })],
+          calc: function (v) { var bruto = v.sueldo + v.extra; return { bruto: bruto, costos: v.gastos, neto: bruto - v.gastos }; }
+        },
+        {
+          id: "profesional", name: "Profesional independiente", desc: "Clientes y honorarios por servicio",
+          fields: [F("clientes", "Clientes o casos al mes", 10), F("honorario", "Honorario promedio por cliente", 80, { money: true, step: 5 }), F("gastos", "Gastos operativos del mes", 200, { money: true, step: 5 })],
+          calc: function (v) { var bruto = v.clientes * v.honorario; return { bruto: bruto, costos: v.gastos, neto: bruto - v.gastos }; }
+        },
+        {
+          id: "negocio", name: "Negocio / Ventas", desc: "Margen por unidad, ventas diarias y gastos fijos",
+          fields: [F("precio", "Precio de venta por unidad", 10, { money: true, step: 0.5 }), F("costo", "Costo por unidad", 6, { money: true, step: 0.5 }), F("unidades", "Unidades vendidas por día", 25), F("dias", "Días de venta al mes", 26), F("fijos", "Gastos fijos del mes (local, servicios)", 250, { money: true, step: 5 })],
+          calc: function (v) { var bruto = v.precio * v.unidades * v.dias; var costoProd = v.costo * v.unidades * v.dias; var costos = costoProd + v.fijos; return { bruto: bruto, costos: costos, neto: bruto - costos, extra: [["Costo de la mercancía", costoProd], ["Gastos fijos", v.fijos]] }; }
+        },
+        {
+          id: "trading", name: "Trading", desc: "Expectativa matemática por operación — con su riesgo",
+          fields: [F("ops", "Operaciones al mes", 40), F("aciertos", "Porcentaje de aciertos (%)", 45, { step: 1 }), F("ganancia", "Ganancia promedio por acierto", 30, { money: true, step: 5 }), F("perdida", "Pérdida promedio por fallo", 25, { money: true, step: 5 }), F("comisiones", "Comisiones y spreads al mes", 40, { money: true, step: 5 })],
+          calc: function (v) {
+            var gan = v.ops * (v.aciertos / 100) * v.ganancia;
+            var per = v.ops * (1 - v.aciertos / 100) * v.perdida;
+            var costos = per + v.comisiones;
+            return { bruto: gan, costos: costos, neto: gan - costos, trading: true, extra: [["Lo que se va en operaciones perdedoras", per], ["Comisiones y spreads", v.comisiones]] };
+          }
+        }
+      ];
+
+      var activeProf = null, profValues = {};
+      var profGrid = $("profGrid");
+      PROFESSIONS.forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "prof-card"; b.setAttribute("data-prof", p.id);
+        b.innerHTML = ICONS[p.id] + "<span class='p-name'>" + p.name + "</span><span class='p-desc'>" + p.desc + "</span>";
+        b.addEventListener("click", function () { selectProf(p.id); });
+        profGrid.appendChild(b);
+      });
+
+      function selectProf(id) {
+        activeProf = PROFESSIONS.filter(function (p) { return p.id === id; })[0];
+        if (!profValues[id]) {
+          profValues[id] = {};
+          activeProf.fields.forEach(function (f) { profValues[id][f.key] = f.def; });
+        }
+        document.querySelectorAll(".prof-card").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-prof") === id); });
+        $("profCard").hidden = false;
+        $("profTitle").textContent = activeProf.name;
+        renderProfForm();
+        calcProf();
+        $("profCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderProfForm() {
+        var vals = profValues[activeProf.id];
+        $("profForm").innerHTML = activeProf.fields.map(function (f) {
+          var shown = f.money ? Math.round(toDisp(vals[f.key]) * 100) / 100 : vals[f.key];
+          return "<div class='control'><div class='control-head'><label for='pf-" + f.key + "'>" + f.label + "</label>" +
+            "<div class='input-box'>" + (f.money ? "<span class='pfx cur-pfx'>" + (FX.mode === "VES" ? "Bs" : "$") + "</span>" : "") +
+            "<input type='number' id='pf-" + f.key + "' data-key='" + f.key + "' data-money='" + (f.money ? "1" : "0") + "' value='" + shown + "' min='0' step='" + f.step + "' inputmode='decimal' /></div></div></div>";
+        }).join("");
+        $("profForm").querySelectorAll("input").forEach(function (inp) {
+          inp.addEventListener("input", function () {
+            var key = inp.getAttribute("data-key");
+            var raw = parseFloat(inp.value) || 0;
+            profValues[activeProf.id][key] = inp.getAttribute("data-money") === "1" ? toUSD(raw) : raw;
+            calcProf();
+          });
+        });
+      }
+
+      function calcProf() {
+        if (!activeProf) return;
+        var res = activeProf.calc(profValues[activeProf.id]);
+        var rowsHtml = "<div class='result-row'><span>Ingreso bruto mensual</span><strong class='num'>" + fmt(res.bruto) + "</strong></div>";
+        if (res.extra) res.extra.forEach(function (e) { rowsHtml += "<div class='result-row'><span>" + e[0] + "</span><strong class='num'>−" + fmt(e[1]) + "</strong></div>"; });
+        rowsHtml += "<div class='result-row'><span>" + (res.extra ? "Total de costos y salidas" : "Costos y gastos") + "</span><strong class='num'>−" + fmt(res.costos) + "</strong></div>";
+        rowsHtml += "<div class='result-row total'><span>Ingreso neto mensual</span><strong class='num'>" + fmt(res.neto) + "</strong></div>";
+        $("profResults").innerHTML = rowsHtml;
+
+        var alert = "";
+        if (res.trading) {
+          alert += "<div class='warn'><strong>Ojo con el trading:</strong> este cálculo es la expectativa matemática con tus propios números, no una promesa. La mayoría de los traders por cuenta propia pierde dinero; nunca operes con plata que necesitas para vivir.</div>";
+          if (res.neto <= 0) alert += "<div class='warn'>Con estos números tu expectativa es <strong>negativa</strong>: a este ritmo perderías " + fmt(Math.abs(res.neto)) + " al mes. Así lo digan los anuncios, ninguna estrategia cambia esa matemática sin mejorar aciertos o relación ganancia/pérdida.</div>";
+        }
+        if (res.neto < 0 && !res.trading) {
+          alert += "<div class='warn'>Tus costos superan tus ingresos por " + fmt(Math.abs(res.neto)) + " al mes. Antes de pensar en invertir, toca recortar costos o subir el ingreso: el simulador no hace magia con números en rojo.</div>";
+        }
+        if (res.neto > 0 && res.neto / Math.max(1, res.bruto) < 0.1 && !res.trading) {
+          alert += "<div class='note'>Tu margen neto es bajo (menos del 10% del bruto). Revisa qué costo se está comiendo la ganancia: a veces un ajuste pequeño cambia todo el mes.</div>";
+        }
+        $("profAlert").innerHTML = alert;
+
+        var pct = parseFloat($("savePct").value) || 20;
+        var ahorro = Math.max(0, res.neto) * pct / 100;
+        $("saveAmount").textContent = fmt(ahorro);
+        $("btnToSim").disabled = ahorro <= 0;
+        $("btnToSim").style.opacity = ahorro <= 0 ? "0.5" : "1";
+      }
+      $("savePct").addEventListener("change", calcProf);
+      $("btnToSim").addEventListener("click", function () {
+        if (!activeProf) return;
+        var res = activeProf.calc(profValues[activeProf.id]);
+        var pct = parseFloat($("savePct").value) || 20;
+        var ahorro = Math.max(0, res.neto) * pct / 100;
+        if (ahorro <= 0) return;
+        setMoneyInput("inMonthly", ahorro);
+        showTab("inversion");
+        calcInvest();
+        toast("Aporte mensual actualizado: " + fmt(ahorro) + " desde " + activeProf.name);
+      });
+
+      /* ================= Comparador ================= */
+      ["cmpInitial", "cmpMonthly", "cmpYears", "cmpBank", "cmpInf"].forEach(function (id) {
+        $(id).addEventListener("input", calcCompare);
+      });
+      function calcCompare() {
+        var P = Math.max(0, money("cmpInitial")), PMT = Math.max(0, money("cmpMonthly"));
+        var years = Math.max(1, Math.min(50, parseInt(num("cmpYears")) || 1));
+        var bank = Math.max(0, num("cmpBank")), inf = Math.max(0, num("cmpInf"));
+        var options = [
+          { name: "Banco / plazo fijo", rate: bank },
+          { name: "Conservador", rate: 6 },
+          { name: "Equilibrado", rate: 10 },
+          { name: "Alto crecimiento", rate: 15 },
+          { name: "Guardado en efectivo", rate: 0 }
+        ];
+        $("cmpBody").innerHTML = options.map(function (o) {
+          var rows = simulate(P, PMT, o.rate, years, 12, inf, 0);
+          var last = rows[rows.length - 1];
+          var gain = last.balance - last.contrib;
+          var neg = gain < 0;
+          return "<tr><td>" + o.name + "</td><td>" + o.rate + "%</td>" +
+            "<td style='font-weight:700; color: var(--gold);'>" + fmt(last.balance) + "</td>" +
+            "<td>" + fmt(last.real) + "</td>" +
+            "<td style='color: " + (neg ? "var(--danger)" : "var(--emerald)") + ";'>" + (neg ? "−" : "+") + fmt(Math.abs(gain)) + "</td></tr>";
+        }).join("");
+      }
+
+      /* ================= Deudas ================= */
+      ["debtAmount", "debtRate", "debtPay", "debtExtra"].forEach(function (id) {
+        $(id).addEventListener("input", calcDebt);
+      });
+      function debtRun(amount, annualRate, payment) {
+        var bal = amount, months = 0, interest = 0, rm = annualRate / 100 / 12;
+        if (payment <= 0) return null;
+        if (bal > 0 && payment <= bal * rm) return { never: true, monthlyInterest: bal * rm };
+        while (bal > 0 && months < 1200) {
+          var i = bal * rm;
+          interest += i;
+          bal = bal + i - payment;
+          months++;
+          if (bal < 0) bal = 0;
+        }
+        return { months: months, interest: interest, total: amount + interest };
+      }
+      function timeText(months) {
+        if (months <= 0) return "—";
+        var y = Math.floor(months / 12), m = months % 12;
+        if (y === 0) return m + (m === 1 ? " mes" : " meses");
+        return y + (y === 1 ? " año" : " años") + (m ? " y " + m + (m === 1 ? " mes" : " meses") : "");
+      }
+      function calcDebt() {
+        var amount = Math.max(0, money("debtAmount"));
+        var rate = Math.max(0, num("debtRate"));
+        var pay = Math.max(0, money("debtPay"));
+        var extra = Math.max(0, money("debtExtra"));
+        var alertHost = $("debtAlert");
+        alertHost.innerHTML = "";
+        if (amount <= 0) {
+          $("debtTime").textContent = "Sin deuda";
+          $("debtMonths").textContent = "";
+          $("debtInterest").textContent = fmt(0);
+          $("debtTotal").textContent = fmt(0);
+          $("debtSave").textContent = "";
+          return;
+        }
+        var base = debtRun(amount, rate, pay);
+        if (!base || base.never) {
+          $("debtTime").textContent = "Nunca, a ese ritmo";
+          $("debtMonths").textContent = "";
+          $("debtInterest").textContent = "—";
+          $("debtTotal").textContent = "—";
+          $("debtSave").textContent = "";
+          alertHost.innerHTML = "<div class='warn'>Tu pago de " + fmt(pay) + " no cubre ni los intereses del mes (" + fmt(base ? base.monthlyInterest : amount * rate / 100 / 12) + "). La deuda seguiría creciendo. Hay que subir el pago por encima de ese interés mensual para empezar a bajar el capital.</div>";
+          return;
+        }
+        $("debtTime").textContent = timeText(base.months);
+        $("debtMonths").textContent = base.months + (base.months === 1 ? " mes en total" : " meses en total");
+        $("debtInterest").textContent = fmt(base.interest);
+        $("debtTotal").textContent = fmt(base.total);
+        if (extra > 0) {
+          var withExtra = debtRun(amount, rate, pay + extra);
+          if (withExtra && !withExtra.never) {
+            var saved = base.interest - withExtra.interest;
+            $("debtSave").textContent = "Con el abono extra sales en " + timeText(withExtra.months) + " y ahorras " + fmt(saved) + " en intereses";
+            alertHost.innerHTML = "<div class='note'>Con el abono extra de " + fmt(extra) + " al mes: sales en <strong>" + timeText(withExtra.months) + "</strong> (antes: " + timeText(base.months) + ") y te ahorras <strong>" + fmt(saved) + "</strong> en intereses.</div>";
+          }
+        } else {
+          $("debtSave").textContent = "Prueba agregando un abono extra";
+        }
+      }
+
+      /* ================= Metas ================= */
+      ["emExpense", "emMonths", "emSave", "ffExpense"].forEach(function (id) {
+        $(id).addEventListener("input", calcMetas);
+        $(id).addEventListener("change", calcMetas);
+      });
+      function calcMetas() {
+        var gasto = Math.max(0, money("emExpense"));
+        var meses = parseInt($("emMonths").value) || 6;
+        var ahorro = Math.max(0, money("emSave"));
+        var target = gasto * meses;
+        $("emTarget").textContent = fmt(target);
+        $("emTime").textContent = ahorro > 0 ? timeText(Math.ceil(target / ahorro)) + " guardando " + fmt(ahorro) + "/mes" : "Define un ahorro mensual";
+
+        var ffGasto = Math.max(0, money("ffExpense"));
+        var ffNum = ffGasto * 12 * 25;
+        $("ffNumber").textContent = fmt(ffNum);
+        var pr = investParams();
+        var rows = simulate(pr.P, pr.PMT, pr.rate, 50, pr.freq, 0, pr.fee);
+        var when = null;
+        for (var i = 0; i < rows.length; i++) {
+          var g = rows[i].contrib + Math.max(0, rows[i].balance - rows[i].contrib) * (1 - pr.tax / 100);
+          if (g >= ffNum && ffNum > 0) { when = rows[i].year; break; }
+        }
+        $("ffWhen").textContent = ffNum <= 0 ? "Define un gasto mensual" :
+          (when !== null ? "Lo alcanzarías en el año " + when + " a este ritmo" : "No se alcanza en 50 años a este ritmo: sube el aporte o el rendimiento");
+      }
+
+      /* ================= Utilidades ================= */
+      function copyText(text) {
+        function done() { toast("Resumen copiado"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { toast("No se pudo copiar en este navegador"); }
+          document.body.removeChild(ta);
+        }
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+
+      function recalcAll() {
+        calcInvest(); calcCompare(); calcDebt(); calcMetas();
+        if (activeProf) { renderProfForm(); calcProf(); }
+      }
+
+      calcInvest();
+      calcCompare();
+      calcDebt();
+      calcMetas();
+    </script>
+  </body>
+</html>
